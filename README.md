@@ -60,4 +60,4 @@ Para ejecutar este proyecto localmente, necesitas tener instalado:
 
 ## 📄 Licencia
 
-Este proyecto está bajo la Licencia [MIT](LICENSE).
+Este proyecto fue desarrollado por Bruno Giraudo.
