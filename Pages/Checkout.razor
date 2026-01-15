@@ -1,0 +1,94 @@
+@page "/checkout"
+@using BlazorPizza.Services
+@inject OrderState OrderState
+@inject NavigationManager NavigationManager
+
+<PageTitle>Checkout - Pizza Place</PageTitle>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0">Finalizar Pedido 📝</h3>
+                </div>
+                <div class="card-body">
+                    @if (OrderState.Carrito.Count == 0)
+                    {
+                        <div class="text-center py-5">
+                            <h4>No tienes pizzas en el carrito.</h4>
+                            <a href="/" class="btn btn-primary mt-3">Volver al Menú</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mb-4">
+                            <h5>Resumen del Pedido</h5>
+                            <ul class="list-group mb-3">
+                                @foreach (var item in OrderState.Carrito)
+                                {
+                                    <li class="list-group-item d-flex justify-content-between lh-sm">
+                                        <div>
+                                            <h6 class="my-0">@item.Nombre</h6>
+                                            <small class="text-muted">@item.Descripcion</small>
+                                        </div>
+                                        <span class="text-muted">@item.Precio.ToString("C")</span>
+                                    </li>
+                                }
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Total (ARS)</span>
+                                    <strong>@OrderState.Total.ToString("C")</strong>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <EditForm Model="@orden" OnValidSubmit="PlaceOrder">
+                            <DataAnnotationsValidator />
+                            <ValidationSummary />
+
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label for="nombre" class="form-label">Nombre Completo</label>
+                                    <InputText id="nombre" class="form-control" @bind-Value="orden.Nombre" required />
+                                </div>
+
+                                <div class="col-12">
+                                    <label for="direccion" class="form-label">Dirección de Envío</label>
+                                    <InputText id="direccion" class="form-control" @bind-Value="orden.Direccion" required />
+                                </div>
+
+                                <div class="col-12">
+                                    <label for="telefono" class="form-label">Teléfono</label>
+                                    <InputText id="telefono" class="form-control" @bind-Value="orden.Telefono" required />
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <button class="w-100 btn btn-success btn-lg" type="submit">Confirmar Pedido</button>
+                        </EditForm>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private Orden orden = new Orden();
+
+    private class Orden
+    {
+        public string Nombre { get; set; } = "";
+        public string Direccion { get; set; } = "";
+        public string Telefono { get; set; } = "";
+    }
+
+    private void PlaceOrder()
+    {
+        // Aquí iría la lógica para enviar el pedido al backend
+        Console.WriteLine($"Pedido confirmado para {orden.Nombre} a {orden.Direccion}");
+        OrderState.LimpiarCarrito();
+        NavigationManager.NavigateTo("/");
+    }
+}

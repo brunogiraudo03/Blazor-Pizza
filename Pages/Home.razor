@@ -1,0 +1,95 @@
+﻿@page "/"
+@using BlazorPizza.Models
+@using BlazorPizza.Services
+@inject OrderState OrderState
+
+<PageTitle>Pizza Place</PageTitle>
+
+<div class="container mt-4">
+    <div class="row">
+        <!-- Columna Izquierda: Menú -->
+        <div class="col-md-8">
+            <h2 class="mb-4">Nuestro Menú 🍕</h2>
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                @foreach (var pizza in OrderState.Menu)
+                {
+                    <div class="col">
+                        <div class="card h-100 shadow-sm">
+                            <img src="@pizza.ImagenUrl" class="card-img-top" alt="@pizza.Nombre"
+                                style="height: 200px; object-fit: cover;">
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title">@pizza.Nombre</h5>
+                                <p class="card-text flex-grow-1">@pizza.Descripcion</p>
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <span class="fs-5 fw-bold">@pizza.Precio.ToString("C")</span>
+                                    <button class="btn btn-success" @onclick="() => OrderState.Agregar(pizza)">
+                                        Agregar <i class="bi bi-cart-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Columna Derecha: Carrito -->
+        <div class="col-md-4">
+            <div class="card shadow sticky-top" style="top: 20px;">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Tu Pedido 🛒</h4>
+                </div>
+                <div class="card-body">
+                    @if (OrderState.Carrito.Count == 0)
+                    {
+                        <div class="text-center py-4 text-muted">
+                            <p>Tu carrito está vacío.</p>
+                            <small>¡Agrega algunas pizzas ricas!</small>
+                        </div>
+                    }
+                    else
+                    {
+                        <ul class="list-group list-group-flush mb-3">
+                            @foreach (var item in OrderState.Carrito)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span>@item.Nombre</span>
+                                        <br>
+                                        <small class="text-muted">@item.Precio.ToString("C")</small>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => OrderState.Eliminar(item)">
+                                        X
+                                    </button>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+                <div class="card-footer bg-light">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fs-4">Total:</span>
+                        <span class="fs-3 fw-bold text-success">@OrderState.Total.ToString("C")</span>
+                    </div>
+                    @if (OrderState.Carrito.Count > 0)
+                    {
+                        <a href="checkout" class="btn btn-warning w-100 fw-bold">Ir a Pagar <i
+                                class="bi bi-arrow-right"></i></a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        OrderState.OnChange += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        OrderState.OnChange -= StateHasChanged;
+    }
+}
